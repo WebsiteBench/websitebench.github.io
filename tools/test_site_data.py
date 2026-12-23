@@ -68,8 +68,33 @@ class SiteDataTests(unittest.TestCase):
             passed, total = sum(e['passed'] for e in scored), sum(e['total'] for e in scored)
             with self.subTest(model=model['id']):
                 self.assertEqual(model['score_counts']['overall'], {'passed': passed, 'total': total})
-                self.assertAlmostEqual(model['overall'], 100 * passed / total)
+                actual = 100 * passed / total
+                self.assertAlmostEqual(model.get('archived_overall', model['overall']), actual)
+                if model['id'] == 'opus55':
+                    self.assertEqual((model['overall'], model['overall_source']), (26.1, 'WebsiteBench, Table 2'))
+                    self.assertEqual((passed, total), (11812, 45091))
+                else:
+                    self.assertAlmostEqual(model['overall'], actual)
+                tiers = ('request', 'browser', 'system')
+                for key in tiers:
+                    count = model['score_counts'][key]
+                    self.assertAlmostEqual(model[key], 100 * count['passed'] / count['total'])
+                for field in ('passed', 'total'):
+                    self.assertEqual(sum(model['score_counts'][key][field] for key in tiers), model['score_counts']['overall'][field])
         self.assertEqual(load('leaderboard.json'), self.board['models'])
+
+    def test_paper_and_archive_labels(self):
+        page = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('per-site archive uses earlier tests', page)
+        self.assertIn('Archive: 11,812/45,091', page)
+        self.assertEqual(max(self.board['models'], key=lambda m: m['system'])['id'], 'opus55')
+        goal = load('analysis.json')['early_stopping']['case']
+        self.assertEqual((goal['model'], goal['review_passed'], goal['total_tests']), ('Grok 4.6', 154, 494))
+        for name in ('analysis.html', 'llms.txt'):
+            text = (ROOT / name).read_text(encoding='utf-8')
+            self.assertNotIn('31.3%', text)
+            self.assertIn('31.2%', text)
+            self.assertNotIn('Kimi K3 on Lowe', text)
 
     def test_public_data_has_no_coverage_counts(self):
         banned = {'coverage', 'pareto', 'costStr', 'total_tasks'}

@@ -28,14 +28,15 @@ python3 -m http.server 8000
 
 ## Results
 
-All views use the same results for the 70 tasks and eight models.
+The leaderboard and Pareto plot use the paper's scores for the 70 tasks and eight models. The Waffle view retains the archived per-task counts. Claude Opus 5.5 has a paper-reported Overall of 26.1%. The archive uses different test versions on Article, Crunchyroll and EveryPlate. Its 11,812 / 45,091 is available as `score_counts.overall` and `archived_overall`. The paper value is identified by `overall_source`.
 
-- Scores are pass rates: 100 × sum(passed tests) / sum(total tests), for Overall and for each test group (Request, Browser and System).
+- Archived scores are pass rates: 100 × sum(passed tests) / sum(total tests), for Overall and for each test group (Request, Browser and System).
 - Cost, tokens and turns are per-task means.
 
 | File | Content |
 | --- | --- |
 | `data/cohort.json` | The 70 tasks and eight models |
+| `data/paper-results.json` | Archived group counts and the separately sourced paper score. The build verifies both group totals against the per-site archive. |
 | `data/leaderboard-views.json` | Aggregates; `data/leaderboard.json` holds the same list |
 | `data/waffle.json` | Per-task results for every model |
 | `data/leaderboard.csv`, `data/waffle-overview.csv` | CSV exports of the same numbers |

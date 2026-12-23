@@ -24,6 +24,9 @@
   const tip = (m, key) => {
     if (!SCORES.includes(key) || !finite(m[key])) return '';
     const tests = m.score_counts[key];
+    if (key === 'overall' && m.overall_source) {
+      return ` data-tip="${escape(m.overall_source)}. Archive: ${tests.passed.toLocaleString('en-US')}/${tests.total.toLocaleString('en-US')} on earlier test versions."`;
+    }
     return ` data-tip="${tests.passed.toLocaleString('en-US')} of ${tests.total.toLocaleString('en-US')} tests passed"`;
   };
   function renderRows(models, {rank, isBest} = standing(models)) {

@@ -39,7 +39,7 @@
 <meta property="og:url" content="https://website-bench.com/analysis">
 <meta property="og:title" content="Analysis: why AI agents fall short · WebsiteBench">
 <meta property="og:description" content="Human traces, exploration versus implementation, and early stopping.">
-<meta property="og:image" content="https://website-bench.com/assets/og.png?v=44baaf7e">
+<meta property="og:image" content="https://website-bench.com/assets/og.png?v=684244f6">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -47,7 +47,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Analysis: why AI agents fall short · WebsiteBench">
 <meta name="twitter:description" content="Human traces, exploration versus implementation, and early stopping.">
-<meta name="twitter:image" content="https://website-bench.com/assets/og.png?v=44baaf7e">
+<meta name="twitter:image" content="https://website-bench.com/assets/og.png?v=684244f6">
 <meta name="twitter:image:alt" content="WebsiteBench: Can AI agents rebuild websites through browser exploration? 70 expert-built websites, eight models, 16 hours per run.">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)">
@@ -118,7 +118,7 @@
       <div class="root-node" id="root-node" style="grid-row:1 / 9">
         <b class="root-big" data-fact="best-turns">2,234.8</b>
         <span class="root-l1">agent turns per task, on average, for the best model</span>
-        <span class="root-l2">and it still passes only <em data-fact="best-overall">26.2%</em> of hidden tests</span>
+        <span class="root-l2">and it still passes only <em data-fact="best-overall">26.1%</em> of hidden tests</span>
       </div>
     </div>
     <svg class="tree-lines" id="tree-lines" aria-hidden="true"></svg>
@@ -174,13 +174,13 @@
     <div class="finding-text">
       <p class="finding-tag"><span>3</span>Early stopping</p>
       <h3 id="f3-h">Agents stop with most of the clock left</h3>
-      <p>With Claude Code’s <code>/goal</code> hook rejecting the early exit, Kimi K3 on Lowe’s went from 0% to 31.3%.</p>
+      <p>With Claude Code’s <code>/goal</code> hook rejecting the early exit, <span data-fact="goal-model">Grok 4.6</span> on Lowe’s went from 0% to <span data-fact="goal-score">31.2%</span> (<span data-fact="goal-counts">154 of 494 tests</span>).</p>
     </div>
     <div class="finding-viz">
-      <p class="viz-title">Kimi K3 on Lowe’s, without and with the <code>/goal</code> hook</p>
-      <div class="runs" role="img" aria-label="On a 16-hour axis, the original run stops after 1.0 hour and passes 0% of hidden tests. With the /goal hook the run continues to 10.9 hours and passes 31.3%.">
+      <p class="viz-title"><span data-fact="goal-model">Grok 4.6</span> on Lowe’s, without and with the <code>/goal</code> hook</p>
+      <div class="runs" role="img" aria-label="On a 16-hour axis, the original run stops after 1.0 hour and passes 0% of hidden tests. With the /goal hook the run continues to 10.9 hours and passes 31.2%.">
         <div class="run"><span class="run-label">Original run</span><span class="run-track"><i style="width:6.25%"></i><b class="run-end" style="left:6.25%">1.0 h · 0%</b></span></div>
-        <div class="run is-goal"><span class="run-label">With <code>/goal</code></span><span class="run-track"><i style="width:68.125%"><b class="run-in">10.9 h · 31.3%</b></i></span></div>
+        <div class="run is-goal"><span class="run-label">With <code>/goal</code></span><span class="run-track"><i style="width:68.125%"><b class="run-in">10.9 h · <span data-fact="goal-score">31.2%</span></b></i></span></div>
         <div class="run run-axis" aria-hidden="true"><span></span><span class="run-ticks"><em style="left:0">0 h</em><em style="left:25%">4 h</em><em style="left:50%">8 h</em><em style="left:75%">12 h</em><em style="left:100%">16 h</em></span></div>
       </div>
       <dl class="deltas">
