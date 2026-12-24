@@ -10,11 +10,43 @@ const cohort = read('cohort.json'), waffle = read('waffle.json'), board = read('
 const ids = cohort.tasks.map(t => t.id), modelIDs = waffle.models.map(m => m.id), same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 if (ids.length !== 70 || new Set(ids).size !== 70 || !same(ids, waffle.tasks.map(t => t.id)) || !same(ids, materials.tasks.map(t => t.id))) throw Error('Current views must share the exact 70-task cohort');
 if (modelIDs.length !== 8 || new Set(modelIDs).size !== 8) throw Error('Expected the eight leaderboard models');
+const paper = read('paper-results.json');
+if (paper.cohort_id !== board.cohort_id || !same(Object.keys(paper.archived_tiers), modelIDs)) throw Error('Unexpected score cohort');
+const tiers = ['request', 'browser', 'system'];
+board.schema_version = 3;
+board.aggregation = 'Scores pool the archived counts unless overall_source names a paper value. In that case score_counts and archived_overall refer to the per-site archive.';
 for (const model of board.models) {
   const entries = waffle.tasks.map(t => t.results[model.id]).filter(e => e.status === 'scored');
   const passed = entries.reduce((n, e) => n + e.passed, 0), total = entries.reduce((n, e) => n + e.total, 0);
-  if (Math.abs(model.overall - 100 * passed / total) > 1e-9 || model.score_counts.overall.passed !== passed || model.score_counts.overall.total !== total) throw Error('Leaderboard and Waffle test counts disagree');
+  const counts = paper.archived_tiers[model.id];
+  for (const key of tiers) {
+    const {passed: p, total: n} = counts[key];
+    if (!Number.isInteger(p) || !Number.isInteger(n) || p < 0 || p > n || n <= 0) throw Error('Invalid group counts for ' + model.id);
+    model[key] = 100 * p / n;
+  }
+  if (tiers.reduce((s, k) => s + counts[k].total, 0) !== total ||
+      tiers.reduce((s, k) => s + counts[k].passed, 0) !== passed) throw Error('Tier and per-site counts disagree for ' + model.id);
+  model.score_counts = {overall: {passed, total}, ...counts};
+  model.overall = 100 * passed / total;
+  delete model.overall_source;
+  delete model.archived_overall;
+  const reported = paper.reported_overall[model.id];
+  if (reported) {
+    if (reported.archive_passed !== passed || reported.archive_total !== total) throw Error('Review the paper comparison after a change in archived tests');
+    model.overall_source = paper.source;
+    model.archived_overall = model.overall;
+    model.overall = reported.percent;
+  }
 }
+const writeData = (file, value) => fs.writeFileSync(path.join(root, 'data', file), value + '\n');
+writeData('leaderboard-views.json', JSON.stringify(board));
+writeData('leaderboard.json', JSON.stringify(board.models));
+writeData('leaderboard.csv', ['model,overall,request,browser,system,cost,tokens_millions,turns',
+  ...board.models.map(m => [m.name, m.overall, m.request, m.browser, m.system, m.cost, m.tokens, m.turns].join(','))].join('\n'));
+const goal = read('analysis.json').early_stopping.case;
+if (goal.review_score_percent !== Number((100 * goal.review_passed / goal.total_tests).toFixed(1))) throw Error('Lowe’s score does not match the reported counts');
+const scoreNote = paper.reported_overall.opus55.note;
+if (!scoreNote.includes(paper.reported_overall.opus55.percent.toFixed(1) + '%')) throw Error('Score note does not match Table 2');
 
 // Headline numbers. A task's hidden test count is the total used by most of its scored results.
 const caseCount = task => {
@@ -37,6 +69,10 @@ const facts = {
   'tests-min': Math.min(...perTask).toLocaleString('en-US'),
   'tests-max': Math.max(...perTask).toLocaleString('en-US'),
   'best-model': best.name,
+  'score-note': scoreNote,
+  'goal-model': goal.model,
+  'goal-counts': goal.review_passed + ' of ' + goal.total_tests + ' tests',
+  'goal-score': goal.review_score_percent.toFixed(1) + '%',
   'best-overall': best.overall.toFixed(1) + '%',
   'best-turns': best.turns.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}),
   'one-in': words[oneIn] || String(oneIn),
@@ -79,6 +115,7 @@ inject(/(<div class="tabs demo-tabs" id="demo-tabs"[^>]*>)[\s\S]*?(<\/div><!--\/
 inject(/(<span class="dt-score" id="dt-score"[^>]*>)[\s\S]*?(<\/span><!--\/dt-score-->)/, `<b>${demo.tests.filter(demoPassed).length}</b> of ${demo.tests.length} shown tests passed`);
 inject(/(<script type="application\/json" id="demo-data">)[\s\S]*?(<\/script><!--\/demo-data-->)/, JSON.stringify(demo).replace(/</g, '\\u003c'));
 pages['index.html'] = pages['index.html'].replace(/(benchmark of AI agents rebuilding )\d+( production-level websites through browser exploration: )[\d,]+( hidden tests, )\w+( models, best score )[\d.]+%/g, `$1${facts.tasks}$2${facts.tests}$3${words[modelIDs.length]}$4${facts['best-overall']}`).replace(/(is a benchmark of )\d+( expert-built website tasks and )[\d,]+( hidden tests)/, `$1${facts.tasks}$2${facts.tests}$3`).replace(/(Results cover )\w+( models)/, `$1${words[modelIDs.length]}$2`);
+pages['analysis.html'] = pages['analysis.html'].replace(/(With the \/goal hook the run continues to [\d.]+ hours and passes )[\d.]+%/, (_, lead) => lead + facts['goal-score']);
 pageFiles.forEach(file => {
   pages[file] = pages[file].replace(/(<[^>]*\bdata-fact="([\w-]+)"[^>]*>)[^<]*(<)/g, (match, open, key, close) => {
     if (!(key in facts)) throw Error('Unknown fact: ' + key);
@@ -86,6 +123,9 @@ pageFiles.forEach(file => {
   });
   fs.writeFileSync(path.join(root, file), pages[file]);
 });
+
+const ogPath = path.join(root, 'tools/og.html');
+fs.writeFileSync(ogPath, fs.readFileSync(ogPath, 'utf8').replace(/(id="og-best-score">)[\d.]+%/, (_, lead) => lead + facts['best-overall']));
 
 // llms.txt: the leaderboard block and the headline sentence follow the data.
 let llms = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
@@ -96,6 +136,9 @@ llms = llms.replace(/(## Leaderboard[^\n]*\n)[\s\S]*?\n(?=## )/, `$1${lines}\n\n
 llms = llms.replace(/It has \d+ tasks with [\d,]+ hidden tests\./, `It has ${facts.tasks} tasks with ${facts.tests} hidden tests.`);
 llms = llms.replace(/which passes [\d,]+ of [\d,]+ hidden tests[^.]*(?:\.\d+)?\./, `which passes ${facts['demo-run-passed']} of ${facts['demo-run-total']} hidden tests.`);
 llms = llms.replace(/The best overall score is [\d.]+% \([^)]*\)\./, `The best overall score is ${facts['best-overall']} (${best.name}).`);
+
+llms = llms.replace(/^The paper reports .*per-site archive.*$/m, scoreNote);
+llms = llms.replace(/(reviewing each attempt to stop, a ).*?( run on Lowe's .*?from 0% to )[\d.]+%/, (_, a, b) => a + goal.model + b + facts['goal-score']);
 
 // The Tasks pages: the sheet in tasks.html and one static page per website in task/.
 const ORIGIN = 'https://website-bench.com';

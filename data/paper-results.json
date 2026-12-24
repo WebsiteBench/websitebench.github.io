@@ -1,0 +1,126 @@
+{
+  "cohort_id": "websitebench-70-20261017",
+  "source": "WebsiteBench, Table 2",
+  "archived_tiers": {
+    "opus55": {
+      "request": {
+        "passed": 2002,
+        "total": 2813
+      },
+      "browser": {
+        "passed": 8248,
+        "total": 37901
+      },
+      "system": {
+        "passed": 1562,
+        "total": 4377
+      }
+    },
+    "sol61": {
+      "request": {
+        "passed": 1644,
+        "total": 2752
+      },
+      "browser": {
+        "passed": 5902,
+        "total": 37050
+      },
+      "system": {
+        "passed": 1324,
+        "total": 4168
+      }
+    },
+    "opus5": {
+      "request": {
+        "passed": 1644,
+        "total": 2798
+      },
+      "browser": {
+        "passed": 5066,
+        "total": 39351
+      },
+      "system": {
+        "passed": 1220,
+        "total": 4230
+      }
+    },
+    "glm": {
+      "request": {
+        "passed": 1211,
+        "total": 2841
+      },
+      "browser": {
+        "passed": 4536,
+        "total": 39765
+      },
+      "system": {
+        "passed": 1128,
+        "total": 4310
+      }
+    },
+    "deepseek": {
+      "request": {
+        "passed": 1083,
+        "total": 2716
+      },
+      "browser": {
+        "passed": 3694,
+        "total": 37679
+      },
+      "system": {
+        "passed": 1213,
+        "total": 4090
+      }
+    },
+    "grok": {
+      "request": {
+        "passed": 1117,
+        "total": 2841
+      },
+      "browser": {
+        "passed": 3312,
+        "total": 39765
+      },
+      "system": {
+        "passed": 1270,
+        "total": 4310
+      }
+    },
+    "kimi": {
+      "request": {
+        "passed": 1124,
+        "total": 2743
+      },
+      "browser": {
+        "passed": 2615,
+        "total": 38371
+      },
+      "system": {
+        "passed": 1085,
+        "total": 4231
+      }
+    },
+    "qwen": {
+      "request": {
+        "passed": 802,
+        "total": 2793
+      },
+      "browser": {
+        "passed": 1589,
+        "total": 39128
+      },
+      "system": {
+        "passed": 981,
+        "total": 4295
+      }
+    }
+  },
+  "reported_overall": {
+    "opus55": {
+      "percent": 26.1,
+      "archive_passed": 11812,
+      "archive_total": 45091,
+      "note": "The paper reports 26.1% for Claude Opus 5.5. The per-site archive uses earlier tests for Article, Crunchyroll and EveryPlate, so its pooled rate differs."
+    }
+  }
+}

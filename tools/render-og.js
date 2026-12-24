@@ -12,5 +12,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
   await p.evaluate(({tasks,best})=>{document.querySelector('#og-task-count').textContent=tasks;document.querySelector('#og-best-score').textContent=best.toFixed(1)+'%';},{tasks:cohort.tasks.length,best:Math.max(...models.map(m=>m.overall))});
   await p.screenshot({ path: path.join(__dirname, '..', 'assets', 'og.png') });
   await b.close();
+  const version = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', 'assets', 'og.png'))).digest('hex').slice(0, 8);
+  for (const name of ['index', 'analysis', 'tasks', 'run', 'eval']) {
+    const file = path.join(__dirname, '..', name + '.html');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/assets\/og\.png\?v=[0-9a-f]{8}/g, 'assets/og.png?v=' + version));
+  }
   console.log('wrote assets/og.png');
 })();
