@@ -628,10 +628,12 @@
   const SHARE_SENTENCE = 'Given a production-level website they can explore through a browser, agents must reverse-engineer a full-stack version that matches its appearance and behavior as closely as possible.';
   const SHARE_SHORT = 'Agents must reverse-engineer a full-stack copy of a production-level website.';
   const shareLines = url => [
+    'Paper: https://arxiv.org/abs/2612.39766',
+    'HF Paper: https://huggingface.co/papers/2612.39766',
     'GitHub: https://github.com/TIGER-AI-Lab/WebsiteBench',
     `Website: ${url}`,
     'Harbor Hub: https://hub.harborframework.com/datasets/websitebench/WebsiteBench',
-    'HF: https://huggingface.co/datasets/TIGER-Lab/WebsiteBench',
+    'HF Dataset: https://huggingface.co/datasets/TIGER-Lab/WebsiteBench',
   ].join('\n');
   function refreshShareLinks() {
     const url = stateURL();
