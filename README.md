@@ -2,7 +2,7 @@
 
 The project website for *WebsiteBench: Can AI Agents Rebuild Websites through Browser Exploration?*, hosted at https://website-bench.com/.
 
-WebsiteBench asks agents to explore a reference website through a browser and rebuild it without its source code. This site shows the leaderboard for the 70 tasks, a task browser, analysis pages and the commands to run the benchmark. The benchmark code is at [TIGER-AI-Lab/WebsiteBench](https://github.com/TIGER-AI-Lab/WebsiteBench), and the tasks are on [Hugging Face](https://huggingface.co/datasets/TIGER-Lab/WebsiteBench) and [Harbor Hub](https://hub.harborframework.com/datasets/websitebench/WebsiteBench).
+WebsiteBench asks agents to explore a reference website through a browser and rebuild it without its source code. This site shows the leaderboard for the 70 tasks, a task browser, analysis pages and the commands to run the benchmark. The paper is on [arXiv](https://arxiv.org/abs/2612.39766) and [Hugging Face Papers](https://huggingface.co/papers/2612.39766), the benchmark code is at [TIGER-AI-Lab/WebsiteBench](https://github.com/TIGER-AI-Lab/WebsiteBench), and the tasks are on [Hugging Face](https://huggingface.co/datasets/TIGER-Lab/WebsiteBench) and [Harbor Hub](https://hub.harborframework.com/datasets/websitebench/WebsiteBench).
 
 The site is static and has no build step. The pages and the leaderboard table work without JavaScript; scripts add sorting, the Pareto and Waffle views, the Eval demo, the failure tree's lines, theme selection, copy buttons and the comparison on task pages.
 

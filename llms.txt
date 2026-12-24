@@ -67,6 +67,8 @@ uv run harbor run --task websitebench/medium@v1 \
 - [Analysis](https://website-bench.com/analysis): why agents fall short
 
 ## Code and tasks
+- [Paper (arXiv)](https://arxiv.org/abs/2612.39766)
+- [Hugging Face Paper](https://huggingface.co/papers/2612.39766)
 - [Code](https://github.com/TIGER-AI-Lab/WebsiteBench)
 - [Tasks on Hugging Face](https://huggingface.co/datasets/TIGER-Lab/WebsiteBench)
 - [Tasks on Harbor Hub](https://hub.harborframework.com/datasets/websitebench/WebsiteBench)
